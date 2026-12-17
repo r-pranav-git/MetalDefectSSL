@@ -1,252 +1,118 @@
-# METALYX
-## Self-Supervised Contrastive Learning for Metal Surface Defect Classification
+# EAMSC-BS: Edge-Aware Multiscale Curvature and B-Spline Features for Steel Surface Defect Classification
 
-![Python](https://img.shields.io/badge/Python-3.10-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-red)
-![Status](https://img.shields.io/badge/Status-Research%20Evaluation-orange)
-![License](https://img.shields.io/badge/License-MIT-green)
+Code, notebooks and results for the manuscript
 
----
+> K. K. Sen, R. Pranav, P. D. Jerry and N. Beevi S., *"Edge-Aware Multiscale Curvature and B-Spline Features for Optical Steel Surface Defect Classification: Comparison and Fusion with Self-Supervised Learning"*, submitted to *Nondestructive Testing and Evaluation* (Taylor & Francis), 2026. **Under review.**
 
-## Project Overview
-
-METALYX is an academic research project focused on automated metal surface defect classification using **Self-Supervised Contrastive Learning (SimCLR)** and geometric feature extraction using **B-spline curves**.
-
-The project investigates whether combining deep visual representations learned by a neural network with handcrafted geometric descriptors can improve the classification of steel surface defects.
-
-The experimental study compares three feature representations:
-
-1. B-spline geometric features alone.
-2. SimCLR deep features alone.
-3. A concatenation of SimCLR and B-spline features.
-
-The project uses the NEU Surface Defect Database and evaluates the approaches using a common downstream classification protocol.
+The project began as **METALYX**, a study of SimCLR self-supervised learning for metal-surface defects. Notebooks from that phase are kept in `notebooks/archive/`.
 
 ---
 
-## Problem Statement
+## What the study does
 
-Manual inspection of metal surfaces can be time-consuming, expensive, inconsistent, and prone to human error. Automated defect classification can support industrial quality inspection, but obtaining large amounts of labeled data can be costly.
+**EAMSC-BS** is a compact 51-dimensional handcrafted representation that concatenates four feature groups:
 
-METALYX investigates self-supervised representation learning as a way to learn useful image features and evaluates whether geometric surface information can complement learned deep features.
+| Group | Dim. | Computed from |
+|---|---:|---|
+| B-spline contour descriptor (counts, lengths, areas, curvature, tangent change) | 10 | Cubic smoothing splines fitted to the 20 longest Canny contours |
+| Edge and gradient statistics (edge density, components, Sobel magnitude statistics) | 7 | The whole image (defined for every image) |
+| Multiscale curvature statistics (8 statistics at smoothing multipliers 0.5, 1, 2) | 24 | The same fitted contours |
+| Contour geometry (compactness, circularity, aspect ratio, perimeter measures; mean and max) | 10 | The same contours |
 
----
+It is compared with, and fused with, a 512-D **SimCLR** ResNet-18 embedding trained from scratch on the training images only. All representations go through the same protocol: a fixed 10-candidate classifier grid (logistic regression, RBF-SVM, random forest, extra trees), selection on validation macro-F1, a single evaluation on a held-out internal-test partition, exact McNemar tests with Holm correction, paired bootstrap intervals and ten resampled splits. LBP, GLCM, HOG and frozen ImageNet ResNet-18 features are reported as reference descriptors. The unchanged pipeline was then evaluated once on a second dataset, X-SDD.
 
-## Objectives
+## Data
 
-- Develop an automated steel surface defect classification pipeline.
-- Learn visual representations using SimCLR contrastive learning.
-- Extract geometric descriptors using B-spline-based feature extraction.
-- Compare B-spline-only, SimCLR-only, and combined feature representations.
-- Evaluate classification performance using accuracy, precision, recall, F1-score, and confusion matrices.
-- Analyze the benefits and limitations of combining deep and geometric features.
+- **NEU surface-defect database (NEU-DET distribution):** 1,800 grayscale 200 × 200 images in six classes, included in `datasets/NEU-DET/` (see `datasets/README.md`). The byte-identical duplicate `patches_105.jpg` is excluded, leaving 1,799 images. Frozen split (seed 42): **1,151 training / 360 validation / 288 internal test**, manifest SHA-256 `31aa935d6ccb…` (see `splits/README.md`).
+- **X-SDD** (Feng et al., *Symmetry* 2021, 13(4):706; IEEE DataPort doi:10.21227/k1wr-rc37): 1,360 images in 7 classes; 1,351 after removing duplicates; stratified 60/20/20 split (seed 42). Not redistributed here.
 
----
+## Main results
 
-## Dataset
+All numbers below are copied from the submitted manuscript. NEU results are on the 288-image internal-test partition; the "10 splits" column is mean ± SD over ten resampled train/test splits of the same image pool.
 
-The project uses the **NEU Surface Defect Database (NEU-DET)**.
+| Representation | Dim. | NEU test acc. (%) | NEU 10 splits (%) | X-SDD test acc. (%) |
+|---|---:|---:|---:|---:|
+| B-spline descriptor (contour only) | 10 | 77.78 | 79.17 ± 1.60 | 67.16 |
+| HOG | 1,764 | 89.93 | 90.28 ± 1.60 | — |
+| **EAMSC-BS** | **51** | **92.71** | **91.39 ± 1.83** | **81.55** |
+| SimCLR (ResNet-18, from scratch) | 512 | 92.71 | 93.58 ± 1.10 | 84.13 |
+| **EAMSC-BS + SimCLR** | **563** | **97.57** | **96.32 ± 1.08** | **91.51** |
+| Edge (7-D) + SimCLR | 519 | 97.92 | — | 91.51 |
+| GLCM | 36 | 97.57 | 96.91 ± 0.58 | 91.88 |
+| LBP | 54 | 98.26 | 97.57 ± 0.59 | 87.82 |
+| LBP + SimCLR | 566 | 98.96 | 98.19 ± 0.89 | 90.04 |
+| ImageNet ResNet-18 (frozen, supervised pretraining) | 512 | 99.65 | 99.62 ± 0.30 | 98.15 |
 
-The dataset contains six steel surface defect categories:
+**Findings, as stated in the manuscript:**
+- EAMSC-BS matched SimCLR on the NEU internal test (267/288 each; exact McNemar p = 1.000) with 90% fewer dimensions and no learned feature extractor. Across resampled splits and on X-SDD, SimCLR was slightly ahead but not significantly. The two are *comparable*, not equivalent.
+- The edge and gradient statistics were the largest single contributor in the ablation. The incremental contribution of the 10-D B-spline descriptor within EAMSC-BS was **not** statistically established.
+- EAMSC-BS and SimCLR made different errors, and their fusion improved significantly on SimCLR (NEU: 17 vs 3 discordant images, Holm p = 0.013; better in all ten splits and at every label budget; X-SDD: +7.38 points). **The fusion gain is not specific to B-spline geometry:** the 7 edge statistics alone gave the same gain, and LBP was a stronger fusion partner over the NEU resampled splits.
+- Texture descriptors (LBP, GLCM) and frozen ImageNet features were more accurate than EAMSC-BS. The case for EAMSC-BS rests on compactness, explicit geometric meaning and complementarity, not on accuracy.
+- The contour-only B-spline descriptor is a zero vector for about 80% of NEU inclusion images, so "no contour found" acts as an accidental class cue. The edge group removes this failure mode.
 
-- Crazing
-- Inclusion
-- Patches
-- Pitted Surface
-- Rolled-in Scale
-- Scratches
+**Limitations (manuscript §4.6):** the NEU validation and internal-test partitions were used during earlier development, so NEU results are internal benchmark results. X-SDD was evaluated once, with a locked configuration, on a single 271-image test split. The SimCLR reference used one seed and 50 epochs. EAMSC-BS extraction is currently slower on a CPU than SimCLR inference (mean 1,994 ms vs 105 ms per image).
 
-The recorded feature-comparison experiment used:
-
-- **Training images:** 1,440
-- **Validation images:** 360
-- **Number of classes:** 6
-
-The validation results reported below refer to this experiment. The validation set should not be interpreted as an independent test set.
-
----
-
-## Methodology
-
-### 1. Dataset Preprocessing
-
-The dataset is loaded and prepared for model training, feature extraction, and downstream classification.
-
-### 2. SimCLR Self-Supervised Learning
-
-SimCLR learns visual representations by training an encoder to bring augmented views of the same image closer in projection space while distinguishing views from different images.
-
-The implemented training pipeline uses a ResNet-18 encoder and a projection head with the NT-Xent contrastive loss.
-
-### 3. Deep Feature Extraction
-
-The trained encoder is used to extract **512-dimensional** feature vectors from steel surface images.
-
-### 4. B-spline Geometric Feature Extraction
-
-A separate feature-extraction pipeline represents geometric information from image contours using B-spline curve fitting and derives a **10-dimensional** descriptor.
-
-Some images produced all-zero B-spline feature vectors in the recorded comparison. This remains a known limitation requiring further investigation.
-
-### 5. Feature Fusion
-
-The SimCLR and B-spline feature vectors are concatenated:
-
-- SimCLR features: 512 dimensions
-- B-spline features: 10 dimensions
-- Combined representation: 522 dimensions
-
-### 6. Downstream Classification
-
-The three feature representations are evaluated using Logistic Regression with feature standardization under the recorded comparison protocol.
-
-### 7. Evaluation
-
-The evaluation includes accuracy, macro-precision, macro-recall, macro-F1, weighted-F1, classification reports, and confusion matrices.
-
----
-
-## Project Architecture
+## Repository layout
 
 ```text
-NEU-DET Steel Surface Images
-             |
-       Preprocessing
-             |
-      +------+------+
-      |             |
-   SimCLR        B-spline
-   Encoder       Extraction
-      |             |
-  512-D Deep     10-D Geometric
-   Features        Features
-      |             |
-      +------+------+
-             |
-      Feature Concatenation
-          (522-D)
-             |
-    Logistic Regression
-             |
-    Defect Classification
-             |
-       Model Evaluation
+notebooks/
+  paper/      11–15: the notebooks behind every manuscript table (run in order)
+  archive/    development history (superseded; not the source of any manuscript number)
+src/eamsc_bs/ EAMSC-BS extractor (logic copied unchanged from notebook 11)
+scripts/      extract_features.py: command-line feature extraction
+splits/       frozen NEU split (manifest awaiting upload) and how to verify its hash
+results/      figures extracted from the notebooks; result tables and predictions (awaiting upload)
+datasets/     NEU-DET images and annotations
+docs/         manuscript-to-notebook traceability
+config.py     the manuscript settings in one place (reference only)
 ```
 
-The B-spline-only and SimCLR-only representations are also evaluated independently as baselines.
+## Where each manuscript result comes from
 
----
+| Manuscript | Notebook (`notebooks/paper/`) |
+|---|---|
+| Table 2, §3.1 (zero B-spline descriptors, CLAHE) | `11_eamsc_bs_feature_extraction` |
+| SimCLR checkpoint provenance; B-spline and SimCLR caches | `12_unified_bspline_vs_simclr` |
+| Tables 3–5, Figures 3–4 (ablation, paired tests, class-wise results) | `13_unified_statistical_validation` |
+| Table 6, Table 7, Figure 5, §3.6, §3.10 training time | `14_fusion_resplits_label_budget_baselines` |
+| Table 8 (fusion controls) | `15_fusion_controls_and_xsdd` (Part A) |
+| Table 9 (X-SDD) | `15_fusion_controls_and_xsdd` (Part B); executed outputs awaiting upload |
+| Table 10 (extraction timing) | timing script awaiting upload |
 
-## Experimental Results
+`docs/manuscript_traceability.md` lists, number by number, what the saved notebook outputs show.
 
-The following are the recorded results from the corrected three-method validation comparison.
+## Reproducing the results
 
-| Method | Feature dimensions | Validation accuracy | Macro-F1 |
-|---|---:|---:|---:|
-| B-spline-only | 10 | 73.89% | 72.10% |
-| SimCLR-only | 512 | 92.78% | 92.69% |
-| SimCLR + B-spline | 522 | **95.28%** | **95.25%** |
+The notebooks were run on Google Colab (Tesla T4 GPU for SimCLR and the ImageNet features; everything else runs on CPU). Each notebook expects a Drive folder `MyDrive/METALYX 2.0/` containing `NEU.zip`, the split manifest and the feature caches written by earlier notebooks. To run elsewhere, change the `PROJECT_ROOT` / path cell at the top of each notebook.
 
-In this comparison, the combined representation achieved the highest validation accuracy and macro-F1 score.
+1. `pip install -r requirements.txt`
+2. Put the frozen split at `splits/neu_seed42_splits.json` and check its SHA-256 (see `splits/README.md`).
+3. Run notebooks 11 → 15 in order. Each notebook asserts the split hash and the filename order of every cache, and notebooks 14 and 15 first reproduce the previous notebook's headline accuracies before doing anything else.
 
-The results suggest that geometric descriptors may complement learned deep representations. However, the presence of all-zero B-spline feature vectors is an important limitation when interpreting this improvement.
+To extract EAMSC-BS features without the notebooks:
 
-These figures are validation metrics from the recorded experiment, not independent-test performance or a guarantee of performance on industrial data.
-
-### Additional Encoder Experiment
-
-A separate ShuffleNetV2-based SimCLR/downstream classification experiment was also conducted. Its results are treated separately because its data split and evaluation protocol have not yet been fully verified against the main three-method comparison.
-
----
-
-## Repository Structure
-
-```text
-MetalDefectSSL/
-├── notebooks/
-│   ├── 01_dataset_preprocessing.ipynb
-│   ├── 02_simclr_training_v2.ipynb
-│   ├── 03_downstream_classification_Corrected (1).ipynb
-│   ├── METALYX_Notebook_1_BSpline_Only (1).ipynb
-│   ├── METALYX_Corrected_Fair_Comparison.ipynb
-│   ├── METALYX_Notebook_2_SimCLR_BSpline_Fusion (1).ipynb
-│   └── Metalyx_Curve_Detection.ipynb
-├── datasets/
-├── losses/
-├── models/
-├── utils/
-├── README.md
-├── config.py
-├── requirements.txt
-├── train.py
-└── test.py
+```bash
+python scripts/extract_features.py datasets/NEU-DET results/features/neu_eamsc_bs.npz
 ```
 
-The repository may contain additional exploratory or earlier notebook versions. The corrected fair-comparison notebook is intended to document the primary three-method comparison, while the earlier fusion notebook preserves the development history.
+**Windows users:** some paths are long. Enable long paths before cloning, or files will be silently skipped:
 
----
+```bash
+git config --global core.longpaths true
+```
 
-## How to Run
+## Data and materials availability
 
-The notebooks were developed for a Python environment such as Google Colab.
+Per-image prediction files, result tables and run logs for notebooks 11–15 are being added under `results/`; `results/README.md` shows what is present. Cached feature arrays and the SimCLR checkpoint are available from the corresponding author on reasonable request.
 
-1. Clone or download the repository.
-2. Install the required dependencies from `requirements.txt`.
-3. Obtain the NEU-DET dataset and configure its path in the relevant notebook.
-4. Run dataset preprocessing.
-5. Run the SimCLR training notebook if reproducing pretraining.
-6. Run downstream classification and B-spline feature extraction as required.
-7. Run the corrected fair-comparison notebook to evaluate the three feature representations.
+## Authors
 
-**Reproducibility note:** Confirm that the checkpoint used for feature extraction corresponds to the intended training run and that its pretraining data excludes the validation images before claiming a fully verified reproduction.
+Kanchi K Sen, R Pranav, Patrick Davis Jerry and Nadera Beevi S (supervisor), Department of Master of Computer Applications, TKM College of Engineering, Kollam, Kerala, India.
 
----
+## Licence
 
-## Limitations
+No licence has been chosen yet; the authors still need to decide. Until a `LICENSE` file is added, all rights are reserved by the authors. The NEU and X-SDD datasets remain under their originators' terms.
 
-- Some images produced all-zero B-spline feature vectors; the cause has not yet been established.
-- The reported comparison uses a validation set rather than a separate independent test set.
-- The exact provenance of the checkpoint used in the current comparison requires verification.
-- The ShuffleNetV2 experiment has not been confirmed to use an evaluation protocol directly comparable with the main comparison.
-- Further testing is needed to establish generalization beyond the dataset and experimental setup used here.
+## Citation
 
----
-
-## Future Work
-
-- Improve the reliability of B-spline feature extraction.
-- Investigate images that produce all-zero geometric descriptors.
-- Verify checkpoint provenance and training/validation separation.
-- Evaluate the final approach on independent test data.
-- Investigate alternative encoders and representation-learning methods.
-- Explore explainability methods and potential industrial deployment.
-
----
-
-## References
-
-1. NEU Surface Defect Database (NEU-DET).
-2. SimCLR: A Simple Framework for Contrastive Learning of Visual Representations.
-3. ResNet architecture and PyTorch/TorchVision documentation.
-4. B-spline curve representation and geometric feature extraction literature.
-
-Add the full bibliographic details of the specific papers used in the project's literature survey before final submission.
-
----
-
-## Team Members
-
-- R. Pranav (46)
-- Patrick Davis Jerry (45)
-
-## Project Guide
-
-Prof. Nadera Beevi S.
-
----
-
-## License
-
-This project includes an MIT license badge. Ensure that a corresponding `LICENSE` file exists in the repository before representing the repository as licensed under the MIT License.
-
-The project is developed for academic and research purposes.
+See `CITATION.cff`. Please cite the manuscript once it is published.
