@@ -2,7 +2,7 @@
 
 Code, notebooks and results for the manuscript
 
-> K. K. Sen, R. Pranav, P. D. Jerry and N. Beevi S., *"Edge-Aware Multiscale Curvature and B-Spline Features for Optical Steel Surface Defect Classification: Comparison and Fusion with Self-Supervised Learning"*, submitted to *Nondestructive Testing and Evaluation* (Taylor & Francis), 2026. **Under review.**
+> K. K. Sen, R. Pranav, P. D. Jerry and N. Beevi S., *"Edge-Aware Multiscale Curvature and B-Spline Features for Optical Steel Surface Defect Classification: Comparison and Fusion with Self-Supervised Learning"*.
 
 The project began as **METALYX**, a study of SimCLR self-supervised learning for metal-surface defects. Notebooks from that phase are kept in `notebooks/archive/`.
 
