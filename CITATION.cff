@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the manuscript below (under review; update once published)."
+title: "EAMSC-BS: Edge-Aware Multiscale Curvature and B-Spline Features for Steel Surface Defect Classification"
+type: software
+repository-code: "https://github.com/r-pranav-git/MetalDefectSSL"
+authors:
+  - family-names: Sen
+    given-names: Kanchi K
+  - family-names: Pranav
+    given-names: R
+  - family-names: Jerry
+    given-names: Patrick Davis
+  - family-names: Beevi S
+    given-names: Nadera
+preferred-citation:
+  type: article
+  title: "Edge-Aware Multiscale Curvature and B-Spline Features for Optical Steel Surface Defect Classification: Comparison and Fusion with Self-Supervised Learning"
+  status: submitted
+  journal: "Nondestructive Testing and Evaluation"
+  year: 2026
+  authors:
+    - family-names: Sen
+      given-names: Kanchi K
+    - family-names: Pranav
+      given-names: R
+    - family-names: Jerry
+      given-names: Patrick Davis
+    - family-names: Beevi S
+      given-names: Nadera
