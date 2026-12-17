@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this code or these results, please cite the manuscript below (under review; update once published)."
+message: "If you use this code or these results, please cite the article below."
 title: "EAMSC-BS: Edge-Aware Multiscale Curvature and B-Spline Features for Steel Surface Defect Classification"
 type: software
 repository-code: "https://github.com/r-pranav-git/MetalDefectSSL"
@@ -15,8 +15,6 @@ authors:
 preferred-citation:
   type: article
   title: "Edge-Aware Multiscale Curvature and B-Spline Features for Optical Steel Surface Defect Classification: Comparison and Fusion with Self-Supervised Learning"
-  status: submitted
-  journal: "Nondestructive Testing and Evaluation"
   year: 2026
   authors:
     - family-names: Sen

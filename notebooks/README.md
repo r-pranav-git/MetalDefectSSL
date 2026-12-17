@@ -2,7 +2,7 @@
 
 All notebooks are kept exactly as executed, with their saved outputs. Files were only moved or renamed (with `git mv`, so their history is preserved), never edited.
 
-## `paper/`: notebooks behind the submitted manuscript
+## `paper/`: notebooks behind the manuscript
 
 Run them in numerical order. Each one checks the frozen seed-42 split (SHA-256 prefix `31aa935d6ccb`) and the filename order of every cached feature file before it uses them.
 
