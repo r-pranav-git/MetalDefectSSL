@@ -1,6 +1,6 @@
 # Manuscript traceability
 
-For each result in the submitted manuscript (version r0), this table gives where it can be checked against a saved output in this repository. "Shown" means the value appears in a notebook's saved cell output. "Pending" means the notebook computes it, but the value only exists in a result file that has not been uploaded yet (see `results/README.md`).
+For each result in the manuscript, this table gives where it can be checked against a saved output in this repository. "Shown" means the value appears in a notebook's saved cell output. "Pending" means the notebook computes it, but the value only exists in a result file that has not been uploaded yet (see `results/README.md`).
 
 Checked on 2026-12-17 against the notebooks in `notebooks/paper/` (nb = notebook).
 

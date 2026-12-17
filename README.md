@@ -28,7 +28,7 @@ It is compared with, and fused with, a 512-D **SimCLR** ResNet-18 embedding trai
 
 ## Main results
 
-All numbers below are copied from the submitted manuscript. NEU results are on the 288-image internal-test partition; the "10 splits" column is mean ± SD over ten resampled train/test splits of the same image pool.
+All numbers below are copied from the manuscript. NEU results are on the 288-image internal-test partition; the "10 splits" column is mean ± SD over ten resampled train/test splits of the same image pool.
 
 | Representation | Dim. | NEU test acc. (%) | NEU 10 splits (%) | X-SDD test acc. (%) |
 |---|---:|---:|---:|---:|
@@ -115,4 +115,4 @@ No licence has been chosen yet; the authors still need to decide. Until a `LICEN
 
 ## Citation
 
-See `CITATION.cff`. Please cite the manuscript once it is published.
+See `CITATION.cff`. Please cite the article listed there.
